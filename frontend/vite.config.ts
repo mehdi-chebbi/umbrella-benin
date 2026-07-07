@@ -15,6 +15,10 @@ export default defineConfig({
         target: 'http://backend:4000',
         changeOrigin: true,
       },
+      '/resources': {
+        target: 'http://localhost:4000',
+        changeOrigin: true,
+      },
     },
   },
 });

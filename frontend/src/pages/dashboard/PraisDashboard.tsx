@@ -1,5 +1,3 @@
-import { Link } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
 import ScrollReveal from '../../components/ui/ScrollReveal';
 
 const soSections = [
@@ -177,19 +175,6 @@ export default function PraisDashboard() {
               </div>
             </ScrollReveal>
           ))}
-        </div>
-      </section>
-
-      {/* Back to Dashboard */}
-      <section className="bg-ivory">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <Link
-            to="/dashboard"
-            className="inline-flex items-center gap-2 text-primary font-heading font-semibold text-sm hover:gap-3 transition-all"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Back to Dashboard
-          </Link>
         </div>
       </section>
     </div>

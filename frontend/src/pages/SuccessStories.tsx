@@ -164,21 +164,6 @@ const achievements = [
    IMAGE PLACEHOLDER
    ──────────────────────────────────────────────── */
 
-function ImagePlaceholder() {
-  return (
-    <div className="w-full h-48 sm:h-56 rounded-xl bg-ivory-dark border-2 border-dashed border-border flex items-center justify-center">
-      <div className="text-center">
-        <div className="w-12 h-12 mx-auto mb-2 rounded-full bg-border/40 flex items-center justify-center">
-          <svg className="w-5 h-5 text-gray" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 21h16.5A2.25 2.25 0 0022.5 18.75V5.25A2.25 2.25 0 0020.25 3H3.75A2.25 2.25 0 001.5 5.25v13.5A2.25 2.25 0 003.75 21z" />
-          </svg>
-        </div>
-        <span className="text-gray text-xs font-body">Image placeholder</span>
-      </div>
-    </div>
-  );
-}
-
 /* ────────────────────────────────────────────────
    PAGE
    ──────────────────────────────────────────────── */
@@ -252,9 +237,12 @@ export default function SuccessStories() {
                 })}
               </div>
 
-              {/* Image placeholder */}
               <div className="px-6 sm:px-10 pb-8">
-                <ImagePlaceholder />
+                <img
+                  src="/images/success-stories/Image 1.png"
+                  alt="Success Story"
+                  className="w-full max-h-72 sm:max-h-80 object-contain rounded-xl"
+                />
               </div>
             </div>
           </ScrollReveal>

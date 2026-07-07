@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Leaf, Menu, X, ChevronDown } from 'lucide-react';
 import { useScrollPosition } from '../../hooks/useScrollPosition';
@@ -14,7 +14,13 @@ const navLinks = [
       { label: 'Apercu', path: '/apercu' },
     ],
   },
-  { label: 'Dashboard', path: '/dashboard' },
+  {
+    label: 'Dashboard',
+    children: [
+      { label: 'Benin LDN Dashboard', path: '/dashboard/ldn' },
+      { label: 'PRAIS Dashboard for Benin', path: '/dashboard/prais' },
+    ],
+  },
   { label: 'Success Stories', path: '/success-stories' },
   { label: 'Resources', path: '/resources' },
   { label: 'Connection', path: '/admin/connexion' },
@@ -35,7 +41,20 @@ export default function Navbar() {
   const scrollY = useScrollPosition();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [geoOpen, setGeoOpen] = useState(false);
+  const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const handleMenuEnter = useCallback((label: string) => {
+    if (closeTimer.current) {
+      clearTimeout(closeTimer.current);
+      closeTimer.current = null;
+    }
+    setOpenMenu(label);
+  }, []);
+
+  const handleMenuLeave = useCallback(() => {
+    closeTimer.current = setTimeout(() => setOpenMenu(null), 200);
+  }, []);
 
   const isScrolled = scrollY > 50;
   const isHome = location.pathname === '/';
@@ -81,8 +100,8 @@ export default function Navbar() {
                 <div
                   key={link.label}
                   className="relative"
-                  onMouseEnter={() => setGeoOpen(true)}
-                  onMouseLeave={() => setGeoOpen(false)}
+                  onMouseEnter={() => handleMenuEnter(link.label)}
+                  onMouseLeave={handleMenuLeave}
                 >
                   <button
                     className={`flex items-center gap-1 px-4 py-2 rounded-lg font-body font-medium text-sm transition-all duration-200 ${getLinkColor(
@@ -95,17 +114,18 @@ export default function Navbar() {
                     {link.label}
                     <ChevronDown
                       className={`w-4 h-4 transition-transform duration-200 ${
-                        geoOpen ? 'rotate-180' : ''
+                        openMenu === link.label ? 'rotate-180' : ''
                       }`}
                     />
                   </button>
-                  {geoOpen && (
-                    <div className="absolute top-full left-0 mt-1 bg-white border border-border rounded-lg shadow-lg py-1 min-w-[140px]">
+                  {openMenu === link.label && (
+                    <div className="absolute top-full left-0 pt-2">
+                      <div className="bg-white border border-border rounded-lg shadow-lg py-1 min-w-[200px]">
                       {link.children.map((child) => (
                         <Link
                           key={child.path}
                           to={child.path}
-                          onClick={() => setGeoOpen(false)}
+                          onClick={() => setOpenMenu(null)}
                           className={`block px-4 py-2 font-body text-sm transition-colors ${
                             isActive(child.path)
                               ? 'text-primary bg-primary/5'
@@ -115,6 +135,7 @@ export default function Navbar() {
                           {child.label}
                         </Link>
                       ))}
+                      </div>
                     </div>
                   )}
                 </div>
@@ -161,23 +182,23 @@ export default function Navbar() {
             'children' in link && link.children ? (
               <div key={link.label}>
                 <button
-                  onClick={() => setGeoOpen(!geoOpen)}
+                  onClick={() => setOpenMenu(openMenu === link.label ? null : link.label)}
                   className="flex items-center justify-between w-full px-4 py-3 rounded-lg font-body font-medium text-brown-light hover:text-brown hover:bg-ivory-dark transition-colors"
                 >
                   {link.label}
                   <ChevronDown
                     className={`w-4 h-4 transition-transform duration-200 ${
-                      geoOpen ? 'rotate-180' : ''
+                      openMenu === link.label ? 'rotate-180' : ''
                     }`}
                   />
                 </button>
-                {geoOpen && (
+                {openMenu === link.label && (
                   <div className="ml-4 space-y-1">
                     {link.children.map((child) => (
                       <Link
                         key={child.path}
                         to={child.path}
-                        onClick={() => setMobileOpen(false)}
+                        onClick={() => { setOpenMenu(null); setMobileOpen(false); }}
                         className={`block px-4 py-3 rounded-lg font-body text-sm transition-colors ${
                           isActive(child.path)
                             ? 'text-primary bg-primary/5'

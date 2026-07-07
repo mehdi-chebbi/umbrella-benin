@@ -11,7 +11,6 @@ import Indicateurs from './pages/Indicateurs';
 import APropos from './pages/APropos';
 import Geoportail from './pages/Geoportail';
 import LDNBenin from './pages/LDNBenin';
-import Dashboard from './pages/Dashboard';
 import SuccessStories from './pages/SuccessStories';
 import Resources from './pages/Resources';
 import Apercu from './pages/Apercu';
@@ -44,7 +43,6 @@ export default function App() {
           {/* Public pages with Navbar + Footer */}
           <Route path="/" element={<PublicLayout><Accueil /></PublicLayout>} />
           <Route path="/ldn-benin" element={<PublicLayout><LDNBenin /></PublicLayout>} />
-          <Route path="/dashboard" element={<PublicLayout><Dashboard /></PublicLayout>} />
           <Route path="/dashboard/ldn" element={<PublicLayout><LdnDashboard /></PublicLayout>} />
           <Route path="/dashboard/prais" element={<PublicLayout><PraisDashboard /></PublicLayout>} />
           <Route path="/success-stories" element={<PublicLayout><SuccessStories /></PublicLayout>} />
