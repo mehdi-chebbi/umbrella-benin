@@ -1,23 +1,46 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Leaf, Menu, X } from 'lucide-react';
+import { Leaf, Menu, X, ChevronDown } from 'lucide-react';
 import { useScrollPosition } from '../../hooks/useScrollPosition';
 import Button from '../ui/Button';
 
 const navLinks = [
-  { label: 'Accueil', path: '/' },
-  { label: 'Indicateurs NDT', path: '/indicateurs' },
-  { label: 'Géoportail', path: '/geoportail' },
-  { label: 'À propos', path: '/a-propos' },
+  { label: 'Home', path: '/' },
+  { label: 'LDN in Benin', path: '/ldn-benin' },
+  {
+    label: 'Geoportal',
+    children: [
+      { label: 'Map', path: '/geoportail' },
+      { label: 'Apercu', path: '/apercu' },
+    ],
+  },
+  { label: 'Dashboard', path: '/dashboard' },
+  { label: 'Success Stories', path: '/success-stories' },
+  { label: 'Resources', path: '/resources' },
+  { label: 'Connection', path: '/admin/connexion' },
 ];
+
+function getLinkColor(path: string, isHome: boolean, isScrolled: boolean, active: boolean) {
+  if (active) {
+    return isHome && !isScrolled
+      ? 'text-accent bg-white/10'
+      : 'text-primary bg-primary/5';
+  }
+  return isHome && !isScrolled
+    ? 'text-white/90 hover:text-white hover:bg-white/10'
+    : 'text-brown-light hover:text-brown hover:bg-ivory-dark';
+}
 
 export default function Navbar() {
   const scrollY = useScrollPosition();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [geoOpen, setGeoOpen] = useState(false);
 
   const isScrolled = scrollY > 50;
   const isHome = location.pathname === '/';
+
+  const isActive = (path: string) => location.pathname === path;
 
   return (
     <header
@@ -52,42 +75,70 @@ export default function Navbar() {
           </Link>
 
           {/* Desktop navigation */}
-          <div className="hidden md:flex items-center gap-1">
-            {navLinks.map((link) => (
-              <Link
-                key={link.path}
-                to={link.path}
-                className={`px-4 py-2 rounded-lg font-body font-medium text-sm transition-all duration-200 ${
-                  location.pathname === link.path
-                    ? isHome && !isScrolled
-                      ? 'text-accent bg-white/10'
-                      : 'text-primary bg-primary/5'
-                    : isHome && !isScrolled
-                    ? 'text-white/90 hover:text-white hover:bg-white/10'
-                    : 'text-brown-light hover:text-brown hover:bg-ivory-dark'
-                }`}
-              >
-                {link.label}
-              </Link>
-            ))}
-          </div>
-
-          {/* Admin button (desktop) */}
-          <div className="hidden md:block">
-            <Link to="/admin">
-              <Button
-                variant={isHome && !isScrolled ? 'secondary' : 'primary'}
-                size="sm"
-              >
-                Espace Admin
-              </Button>
-            </Link>
+          <div className="hidden lg:flex items-center gap-1">
+            {navLinks.map((link) =>
+              'children' in link && link.children ? (
+                <div
+                  key={link.label}
+                  className="relative"
+                  onMouseEnter={() => setGeoOpen(true)}
+                  onMouseLeave={() => setGeoOpen(false)}
+                >
+                  <button
+                    className={`flex items-center gap-1 px-4 py-2 rounded-lg font-body font-medium text-sm transition-all duration-200 ${getLinkColor(
+                      '',
+                      isHome,
+                      isScrolled,
+                      false
+                    )}`}
+                  >
+                    {link.label}
+                    <ChevronDown
+                      className={`w-4 h-4 transition-transform duration-200 ${
+                        geoOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+                  {geoOpen && (
+                    <div className="absolute top-full left-0 mt-1 bg-white border border-border rounded-lg shadow-lg py-1 min-w-[140px]">
+                      {link.children.map((child) => (
+                        <Link
+                          key={child.path}
+                          to={child.path}
+                          onClick={() => setGeoOpen(false)}
+                          className={`block px-4 py-2 font-body text-sm transition-colors ${
+                            isActive(child.path)
+                              ? 'text-primary bg-primary/5'
+                              : 'text-brown-light hover:text-brown hover:bg-ivory-dark'
+                          }`}
+                        >
+                          {child.label}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <Link
+                  key={link.path}
+                  to={link.path!}
+                  className={`px-4 py-2 rounded-lg font-body font-medium text-sm transition-all duration-200 ${getLinkColor(
+                    link.path!,
+                    isHome,
+                    isScrolled,
+                    isActive(link.path!)
+                  )}`}
+                >
+                  {link.label}
+                </Link>
+              )
+            )}
           </div>
 
           {/* Mobile menu button */}
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
-            className={`md:hidden p-2 rounded-lg transition-colors ${
+            className={`lg:hidden p-2 rounded-lg transition-colors ${
               isHome && !isScrolled
                 ? 'text-white hover:bg-white/10'
                 : 'text-brown hover:bg-ivory-dark'
@@ -101,32 +152,59 @@ export default function Navbar() {
 
       {/* Mobile menu */}
       <div
-        className={`md:hidden transition-all duration-300 overflow-hidden ${
-          mobileOpen ? 'max-h-80 opacity-100' : 'max-h-0 opacity-0'
+        className={`lg:hidden transition-all duration-300 overflow-hidden ${
+          mobileOpen ? 'max-h-[500px] opacity-100' : 'max-h-0 opacity-0'
         }`}
       >
         <div className="bg-white border-t border-border px-4 py-4 space-y-1 shadow-lg">
-          {navLinks.map((link) => (
-            <Link
-              key={link.path}
-              to={link.path}
-              onClick={() => setMobileOpen(false)}
-              className={`block px-4 py-3 rounded-lg font-body font-medium transition-colors ${
-                location.pathname === link.path
-                  ? 'text-primary bg-primary/5'
-                  : 'text-brown-light hover:text-brown hover:bg-ivory-dark'
-              }`}
-            >
-              {link.label}
-            </Link>
-          ))}
-          <div className="pt-2">
-            <Link to="/admin" onClick={() => setMobileOpen(false)}>
-              <Button variant="primary" size="md" className="w-full">
-                Espace Admin
-              </Button>
-            </Link>
-          </div>
+          {navLinks.map((link) =>
+            'children' in link && link.children ? (
+              <div key={link.label}>
+                <button
+                  onClick={() => setGeoOpen(!geoOpen)}
+                  className="flex items-center justify-between w-full px-4 py-3 rounded-lg font-body font-medium text-brown-light hover:text-brown hover:bg-ivory-dark transition-colors"
+                >
+                  {link.label}
+                  <ChevronDown
+                    className={`w-4 h-4 transition-transform duration-200 ${
+                      geoOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+                {geoOpen && (
+                  <div className="ml-4 space-y-1">
+                    {link.children.map((child) => (
+                      <Link
+                        key={child.path}
+                        to={child.path}
+                        onClick={() => setMobileOpen(false)}
+                        className={`block px-4 py-3 rounded-lg font-body text-sm transition-colors ${
+                          isActive(child.path)
+                            ? 'text-primary bg-primary/5'
+                            : 'text-brown-light hover:text-brown hover:bg-ivory-dark'
+                        }`}
+                      >
+                        {child.label}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <Link
+                key={link.path}
+                to={link.path!}
+                onClick={() => setMobileOpen(false)}
+                className={`block px-4 py-3 rounded-lg font-body font-medium transition-colors ${
+                  isActive(link.path!)
+                    ? 'text-primary bg-primary/5'
+                    : 'text-brown-light hover:text-brown hover:bg-ivory-dark'
+                }`}
+              >
+                {link.label}
+              </Link>
+            )
+          )}
         </div>
       </div>
     </header>
